@@ -6,117 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-actor-shirabe")
   (:iri-base "https://itonami.cloud/ns/actor-shirabe-research#")
-
-  (class :actor-shirabe-research/ResearchSession
-    (:extends [:kotoba/Resource])
-    (:implements [:actor-shirabe-research/DomainGovernedArtifact])
-    (:primary-key :actor-shirabe-research/entityId)
-    (:required [:actor-shirabe-research/entityId :actor-shirabe-research/queryText :actor-shirabe-research/sessionState :actor-shirabe-research/startedAt :actor-shirabe-research/completedAt :actor-shirabe-research/bounded :actor-shirabe-research/sourceCount])
-    (:invariant "A BoundedResearchSession must remain in a read-only state; no authentication, booking, purchase, or form submission actions are permitted wi")
-    (:meaning "governs the lifecycle and read-only constraints of a research session"))
-
-  (class :actor-shirabe-research/RetrievedSource
-    (:extends [:kotoba/Resource])
-    (:implements [:actor-shirabe-research/DomainGovernedArtifact])
-    (:primary-key :actor-shirabe-research/entityId)
-    (:required [:actor-shirabe-research/entityId :actor-shirabe-research/sourceUrl :actor-shirabe-research/retrievedAt :actor-shirabe-research/contentHash :actor-shirabe-research/relevanceScore :actor-shirabe-research/isAccessible])
-    (:invariant "Every SynthesisArtifact must contain at least one CitationRecord, and each CitationRecord must reference a valid RetrievedSource with a veri")
-    (:meaning "ensures every synthesized claim is traceable to a retrieved source passage"))
-
-  (class :actor-shirabe-research/CitationRecord
-    (:extends [:kotoba/Resource])
-    (:implements [:actor-shirabe-research/DomainGovernedArtifact])
-    (:primary-key :actor-shirabe-research/entityId)
-    (:required [:actor-shirabe-research/entityId :actor-shirabe-research/citedPassage :actor-shirabe-research/citationAnchor :actor-shirabe-research/confidenceLevel :actor-shirabe-research/verifiedAt])
-    (:invariant "An ActorIdentity must maintain exactly one active DID:web identifier and must not hold etzhayyim Charter, Council, or organism state.")
-    (:meaning "manages the actor's identity across DID, AT Protocol, and Radicle namespaces"))
-
-  (class :actor-shirabe-research/SynthesisArtifact
-    (:extends [:kotoba/Resource])
-    (:implements [:actor-shirabe-research/DomainGovernedArtifact])
-    (:primary-key :actor-shirabe-research/entityId)
-    (:required [:actor-shirabe-research/entityId :actor-shirabe-research/synthesizedText :actor-shirabe-research/citationCount :actor-shirabe-research/inferenceModel :actor-shirabe-research/generatedAt :actor-shirabe-research/isFinal])
-    (:invariant "A SocialPostState must follow the defined transition graph (draft → review → approved → published → archived) and cannot skip phases or tran")
-    (:meaning "enforces the state machine transitions for social posts derived from research"))
-
-  (class :actor-shirabe-research/SocialPostState
-    (:extends [:kotoba/Resource])
-    (:implements [:actor-shirabe-research/DomainGovernedArtifact])
-    (:primary-key :actor-shirabe-research/entityId)
-    (:required [:actor-shirabe-research/entityId :actor-shirabe-research/postContent :actor-shirabe-research/stateMachinePhase :actor-shirabe-research/transitionCount :actor-shirabe-research/lastTransitionAt :actor-shirabe-research/isPublished])
-    (:invariant "Every RetrievedSource must have a computed contentHash at retrieval time, and isAccessible must be true at the point of citation verificatio")
-    (:meaning "validates the integrity and accessibility of retrieved public-web sources"))
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :actor-shirabe-research/ActorIdentity
     (:extends [:kotoba/Resource])
-    (:implements [:actor-shirabe-research/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :actor-shirabe-research/entityId)
-    (:required [:actor-shirabe-research/entityId :actor-shirabe-research/didIdentifier :actor-shirabe-research/atProtocolNamespace :actor-shirabe-research/radicleIdentity :actor-shirabe-research/registeredAt :actor-shirabe-research/isActive])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "The governed identity record for the Shirabe actor, including DID, AT Protocol namespace, and Radicle identity mappings."))
+    (:required [:actor-shirabe-research/entityId :actor-shirabe-research/didValue :actor-shirabe-research/atProtocolNamespace :actor-shirabe-research/radicleIdentity :actor-shirabe-research/registrationTimestamp])
+    (:invariant "An ActorIdentity must have a valid didValue and egressPermitted must be explicitly set; no etzhayyim Charter or Council state is owned.")
+    (:meaning "governed-executable-role"))
 
-  (relation :actor-shirabe-research/sessionSources
+  (class :actor-shirabe-research/ResearchSession
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :actor-shirabe-research/entityId)
+    (:required [:actor-shirabe-research/entityId :actor-shirabe-research/questionText :actor-shirabe-research/sessionState :actor-shirabe-research/startedAt :actor-shirabe-research/completedAt])
+    (:invariant "A ResearchSession must transition through initiated → retrieving → synthesizing → completed; no authentication, booking, or form submission")
+    (:meaning "bounded-research-lifecycle"))
+
+  (class :actor-shirabe-research/RetrievedSource
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :actor-shirabe-research/entityId)
+    (:required [:actor-shirabe-research/entityId :actor-shirabe-research/sourceUrl :actor-shirabe-research/retrievedAt :actor-shirabe-research/contentDigest :actor-shirabe-research/retrievalSucceeded])
+    (:invariant "Every CitationRecord must reference a RetrievedSource with retrievalSucceeded=true; citations without a valid source are rejected.")
+    (:meaning "traceability-binding"))
+
+  (class :actor-shirabe-research/CitationRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :actor-shirabe-research/entityId)
+    (:required [:actor-shirabe-research/entityId :actor-shirabe-research/citationText :actor-shirabe-research/pageAnchor :actor-shirabe-research/recordedAt])
+    (:invariant "A SynthesisArtifact must have at least one linked CitationRecord; confidenceScore must be in [0.0, 1.0].")
+    (:meaning "grounded-answer-production"))
+
+  (class :actor-shirabe-research/SynthesisArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :actor-shirabe-research/entityId)
+    (:required [:actor-shirabe-research/entityId :actor-shirabe-research/answerText :actor-shirabe-research/confidenceScore :actor-shirabe-research/synthesizedAt :actor-shirabe-research/murakumoInferenceApplied])
+    (:invariant "SocialPostState transitions must follow the defined state machine (draft → pending → published → archived); no reverse transitions are allow")
+    (:meaning "post-lifecycle-state-machine"))
+
+  (class :actor-shirabe-research/SocialPostState
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :actor-shirabe-research/entityId)
+    (:required [:actor-shirabe-research/entityId :actor-shirabe-research/currentState :actor-shirabe-research/previousState :actor-shirabe-research/transitionedAt :actor-shirabe-research/postContentDigest])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "State machine record for a social post derived from a synthesis artifact, tracking lifecycle transitions."))
+
+  (relation :actor-shirabe-research/sessionConductsResearch
     (:from :actor-shirabe-research/ResearchSession)
     (:to :actor-shirabe-research/RetrievedSource)
     (:foreign-key :actor-shirabe-research/entityId))
 
-  (relation :actor-shirabe-research/sourceCitations
+  (relation :actor-shirabe-research/sourceYieldsCitation
     (:from :actor-shirabe-research/RetrievedSource)
     (:to :actor-shirabe-research/CitationRecord)
     (:foreign-key :actor-shirabe-research/entityId))
 
-  (relation :actor-shirabe-research/sessionSynthesis
+  (relation :actor-shirabe-research/sessionProducesSynthesis
     (:from :actor-shirabe-research/ResearchSession)
     (:to :actor-shirabe-research/SynthesisArtifact)
     (:foreign-key :actor-shirabe-research/entityId))
 
-  (relation :actor-shirabe-research/synthesisSocialPost
+  (relation :actor-shirabe-research/synthesisDrivesPostState
     (:from :actor-shirabe-research/SynthesisArtifact)
     (:to :actor-shirabe-research/SocialPostState)
     (:foreign-key :actor-shirabe-research/entityId))
 
-  (relation :actor-shirabe-research/actorSessionOwnership
+  (relation :actor-shirabe-research/actorOwnsSession
     (:from :actor-shirabe-research/ActorIdentity)
     (:to :actor-shirabe-research/ResearchSession)
     (:foreign-key :actor-shirabe-research/entityId))
 
-  (action :actor-shirabe-research/initiate-research-session
-    (:target :actor-shirabe-research/ResearchSession)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Creates a new bounded research session from a natural-language query, setting initial state to initiated and recording the start timestamp."))
+  (cross-relation :actor-shirabe-research/actorShirabeResearchToRepositoryAnchor
+    (:from :actor-shirabe-research/ActorIdentity)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :actor-shirabe-research/repositoryAnchorId))
 
-  (action :actor-shirabe-research/retrieve-public-source
-    (:target :actor-shirabe-research/RetrievedSource)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Fetches a public-web source document, computes its content hash, and records retrieval metadata including relevance scoring."))
-
-  (action :actor-shirabe-research/record-citation
-    (:target :actor-shirabe-research/CitationRecord)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Links a specific passage from a retrieved source to a citation record with positional anchor and confidence scoring."))
-
-  (action :actor-shirabe-research/synthesize-answer
-    (:target :actor-shirabe-research/SynthesisArtifact)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Generates a synthesized answer artifact from multiple citations and retrieved sources using the Murakumo inference engine."))
-
-  (action :actor-shirabe-research/transition-post-state
-    (:target :actor-shirabe-research/SocialPostState)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Advances the social post state machine through its lifecycle phases from draft through review to publication or archival."))
+  (cross-relation :actor-shirabe-research/actorShirabeResearchToCanonicalParent
+    (:from :actor-shirabe-research/ActorIdentity)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :actor-shirabe-research/canonicalTargetId))
 
   (action :actor-shirabe-research/register-actor-identity
     (:target :actor-shirabe-research/ActorIdentity)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Registers or updates the Shirabe actor identity record with DID, AT Protocol namespace, and Radicle identity mappings."))
+    (:meaning "Registers a new actor identity with DID, AT Protocol, and Radicle compatibility identifiers, setting the egress posture flag."))
+
+  (action :actor-shirabe-research/initiate-research-session
+    (:target :actor-shirabe-research/ResearchSession)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new bounded research session with a natural-language question, setting the initial state and validation digest."))
+
+  (action :actor-shirabe-research/record-citation
+    (:target :actor-shirabe-research/CitationRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a citation from a retrieved source, binding the cited text and page anchor to the source."))
+
+  (action :actor-shirabe-research/synthesize-answer
+    (:target :actor-shirabe-research/SynthesisArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Produces a synthesized answer from cited sources within a research session, applying Murakumo inference when permitted."))
+
+  (action :actor-shirabe-research/transition-post-state
+    (:target :actor-shirabe-research/SocialPostState)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Advances the social post state machine from one state to another, recording the transition timestamp and content digest."))
 
 )

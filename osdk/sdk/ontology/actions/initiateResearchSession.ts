@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace initiateResearchSession {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    bounded: {
-      displayName: 'Bounded';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
     completedAt: {
       displayName: 'CompletedAt';
@@ -53,10 +53,22 @@ export namespace initiateResearchSession {
       nullable: false;
       type: 'string';
     };
-    queryText: {
-      displayName: 'QueryText';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    questionText: {
+      displayName: 'QuestionText';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     sessionState: {
@@ -64,12 +76,6 @@ export namespace initiateResearchSession {
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    sourceCount: {
-      displayName: 'SourceCount';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
     };
     startedAt: {
       displayName: 'StartedAt';
@@ -92,10 +98,10 @@ export namespace initiateResearchSession {
   };
 
   /**
-   * Creates a new bounded research session from a natural-language query, setting initial state to initiated and recording the start timestamp.
+   * Creates a new bounded research session with a natural-language question, setting the initial state and validation digest.
    */
   export interface Params {
-    readonly bounded?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly completedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,11 +115,13 @@ export namespace initiateResearchSession {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly queryText: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly questionText: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly sessionState: ActionParam.PrimitiveType<'string'>;
-
-    readonly sourceCount?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly startedAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -125,7 +133,7 @@ export namespace initiateResearchSession {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new bounded research session from a natural-language query, setting initial state to initiated and recording the start timestamp.
+     * Creates a new bounded research session with a natural-language question, setting the initial state and validation digest.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: initiateResearchSession.Params,
@@ -140,22 +148,23 @@ export namespace initiateResearchSession {
 }
 
 /**
- * Creates a new bounded research session from a natural-language query, setting initial state to initiated and recording the start timestamp.
+ * Creates a new bounded research session with a natural-language question, setting the initial state and validation digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"boolean">} [bounded]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [completedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} queryText
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} questionText
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} sessionState
- * @param {ActionParam.PrimitiveType<"integer">} [sourceCount]
  * @param {ActionParam.PrimitiveType<"timestamp">} startedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -163,7 +172,7 @@ export namespace initiateResearchSession {
 export interface initiateResearchSession extends ActionDefinition<initiateResearchSession.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'initiateResearchSession';
-    description: 'Creates a new bounded research session from a natural-language query, setting initial state to initiated and recording the start timestamp.';
+    description: 'Creates a new bounded research session with a natural-language question, setting the initial state and validation digest.';
     displayName: 'Initiate Research Session';
     modifiedEntities: {
       ResearchSession: {

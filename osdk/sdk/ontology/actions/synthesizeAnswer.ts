@@ -11,11 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace synthesizeAnswer {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    citationCount: {
-      displayName: 'CitationCount';
+    answerText: {
+      displayName: 'AnswerText';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    confidenceScore: {
+      displayName: 'ConfidenceScore';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -41,35 +53,35 @@ export namespace synthesizeAnswer {
       nullable: false;
       type: 'string';
     };
-    generatedAt: {
-      displayName: 'GeneratedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    inferenceModel: {
-      displayName: 'InferenceModel';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    isFinal: {
-      displayName: 'IsFinal';
+    murakumoInferenceApplied: {
+      displayName: 'MurakumoInferenceApplied';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    synthesizedText: {
-      displayName: 'SynthesizedText';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    synthesizedAt: {
+      displayName: 'SynthesizedAt';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,10 +98,14 @@ export namespace synthesizeAnswer {
   };
 
   /**
-   * Generates a synthesized answer artifact from multiple citations and retrieved sources using the Murakumo inference engine.
+   * Produces a synthesized answer from cited sources within a research session, applying Murakumo inference when permitted.
    */
   export interface Params {
-    readonly citationCount: ActionParam.PrimitiveType<'integer'>;
+    readonly answerText: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly confidenceScore: ActionParam.PrimitiveType<'double'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -99,15 +115,15 @@ export namespace synthesizeAnswer {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly generatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly inferenceModel: ActionParam.PrimitiveType<'string'>;
+    readonly murakumoInferenceApplied?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly isFinal?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly synthesizedText: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly synthesizedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace synthesizeAnswer {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Generates a synthesized answer artifact from multiple citations and retrieved sources using the Murakumo inference engine.
+     * Produces a synthesized answer from cited sources within a research session, applying Murakumo inference when permitted.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: synthesizeAnswer.Params,
@@ -132,29 +148,31 @@ export namespace synthesizeAnswer {
 }
 
 /**
- * Generates a synthesized answer artifact from multiple citations and retrieved sources using the Murakumo inference engine.
+ * Produces a synthesized answer from cited sources within a research session, applying Murakumo inference when permitted.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} citationCount
+ * @param {ActionParam.PrimitiveType<"string">} answerText
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"double">} confidenceScore
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} [generatedAt]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} inferenceModel
- * @param {ActionParam.PrimitiveType<"boolean">} [isFinal]
- * @param {ActionParam.PrimitiveType<"string">} synthesizedText
+ * @param {ActionParam.PrimitiveType<"boolean">} [murakumoInferenceApplied]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} synthesizedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface synthesizeAnswer extends ActionDefinition<synthesizeAnswer.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'synthesizeAnswer';
-    description: 'Generates a synthesized answer artifact from multiple citations and retrieved sources using the Murakumo inference engine.';
+    description: 'Produces a synthesized answer from cited sources within a research session, applying Murakumo inference when permitted.';
     displayName: 'Synthesize Answer';
     modifiedEntities: {
       SynthesisArtifact: {

@@ -18,14 +18,16 @@ import type {
 
 export namespace RetrievedSource {
   export type PropertyKeys =
-    | 'contentHash'
+    | 'canonicalTargetId'
+    | 'contentDigest'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isAccessible'
-    | 'relevanceScore'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'retrievalSucceeded'
     | 'retrievedAt'
     | 'sourceUrl'
     | 'updatedAt'
@@ -33,16 +35,22 @@ export namespace RetrievedSource {
 
   export interface Links {
     readonly citationRecords: CitationRecord.ObjectSet;
-    readonly sessionRecord: $SingleLinkAccessor<ResearchSession>;
+    readonly researchSession: $SingleLinkAccessor<ResearchSession>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ContentHash'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly contentHash: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ContentDigest'
+     */
+    readonly contentDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,15 +84,21 @@ export namespace RetrievedSource {
     /**
      *   property status: active
      *
-     *   display name: 'IsAccessible'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isAccessible: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RelevanceScore'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly relevanceScore: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RetrievalSucceeded'
+     */
+    readonly retrievalSucceeded: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +153,7 @@ export interface RetrievedSource extends $ObjectTypeDefinition {
     strictProps: RetrievedSource.StrictProps;
     requiredProps: 'entityId';
     apiName: 'RetrievedSource';
-    description: 'A single public-web source document or page retrieved during a research session, with provenance and access metadata.';
+    description: 'A public-web source retrieved during a research session, with metadata about the retrieval and content.';
     displayName: 'Retrieved Source';
     icon: {
       type: 'blueprint';
@@ -148,14 +162,14 @@ export interface RetrievedSource extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       citationRecords: $ObjectMetadata.Link<CitationRecord, true>;
-      sessionRecord: $ObjectMetadata.Link<ResearchSession, false>;
+      researchSession: $ObjectMetadata.Link<ResearchSession, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,9 +178,15 @@ export interface RetrievedSource extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ContentHash'
+       *   display name: 'CanonicalTargetId'
        */
-      contentHash: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ContentDigest'
+       */
+      contentDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,15 +220,21 @@ export interface RetrievedSource extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsAccessible'
+       *   display name: 'OntologyVerificationState'
        */
-      isAccessible: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RelevanceScore'
+       *   display name: 'RepositoryAnchorId'
        */
-      relevanceScore: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RetrievalSucceeded'
+       */
+      retrievalSucceeded: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *

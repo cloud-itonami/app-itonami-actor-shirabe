@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,75 +34,143 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-actor-shirabe under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objResearchSession = defineObject({
-  apiName: "ResearchSession",
-  displayName: "Research Session",
-  pluralDisplayName: "Research Sessions",
-  description: "A bounded, read-only research session initiated by a natural-language query and tracked through the Murakumo inference pipeline.",
+export const objActorIdentity = defineObject({
+  apiName: "ActorIdentity",
+  displayName: "Actor Identity",
+  pluralDisplayName: "Actor Identitys",
+  description: "DID-based identity record for the actor-shirabe actor, binding compatibility identifiers (did:web, AT Protocol, Radicle) to a governed executable role.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    queryText: str(),
+    didValue: str(),
+    atProtocolNamespace: str(),
+    radicleIdentity: str(),
+    registrationTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objResearchSession = defineObject({
+  apiName: "ResearchSession",
+  displayName: "Research Session",
+  pluralDisplayName: "Research Sessions",
+  description: "A bounded, read-only public-web research session initiated by the actor to answer a natural-language question.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    questionText: str(),
     sessionState: str(),
     startedAt: ts(),
     completedAt: ts(),
-    bounded: bool(),
-    sourceCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -109,7 +180,7 @@ export const objRetrievedSource = defineObject({
   apiName: "RetrievedSource",
   displayName: "Retrieved Source",
   pluralDisplayName: "Retrieved Sources",
-  description: "A single public-web source document or page retrieved during a research session, with provenance and access metadata.",
+  description: "A public-web source retrieved during a research session, with metadata about the retrieval and content.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -117,13 +188,15 @@ export const objRetrievedSource = defineObject({
     entityId: str(),
     sourceUrl: str(),
     retrievedAt: ts(),
-    contentHash: str(),
-    relevanceScore: dbl(),
-    isAccessible: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    contentDigest: str(),
+    retrievalSucceeded: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -133,20 +206,22 @@ export const objCitationRecord = defineObject({
   apiName: "CitationRecord",
   displayName: "Citation Record",
   pluralDisplayName: "Citation Records",
-  description: "A grounded citation linking a specific claim or passage in a synthesis artifact back to a retrieved source.",
+  description: "A citation linking a retrieved source to a research session, ensuring traceability of claims to public sources.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    citedPassage: str(),
-    citationAnchor: str(),
-    confidenceLevel: dbl(),
-    verifiedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    citationText: str(),
+    pageAnchor: str(),
+    recordedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -156,21 +231,23 @@ export const objSynthesisArtifact = defineObject({
   apiName: "SynthesisArtifact",
   displayName: "Synthesis Artifact",
   pluralDisplayName: "Synthesis Artifacts",
-  description: "The synthesized answer or report produced by the Murakumo inference engine from multiple retrieved sources and their citations.",
+  description: "The synthesized answer produced by the actor from cited sources within a research session.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    synthesizedText: str(),
-    citationCount: int(),
-    inferenceModel: str(),
-    generatedAt: ts(),
-    isFinal: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    answerText: str(),
+    confidenceScore: dbl(),
+    synthesizedAt: ts(),
+    murakumoInferenceApplied: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -180,75 +257,53 @@ export const objSocialPostState = defineObject({
   apiName: "SocialPostState",
   displayName: "Social Post State",
   pluralDisplayName: "Social Post States",
-  description: "State machine tracking the lifecycle of a social post derived from a research session, including draft, review, and publication phases.",
+  description: "State machine record for a social post derived from a synthesis artifact, tracking lifecycle transitions.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    postContent: str(),
-    stateMachinePhase: str(),
-    transitionCount: int(),
-    lastTransitionAt: ts(),
-    isPublished: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    currentState: str(),
+    previousState: str(),
+    transitionedAt: ts(),
+    postContentDigest: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objActorIdentity = defineObject({
-  apiName: "ActorIdentity",
-  displayName: "Actor Identity",
-  pluralDisplayName: "Actor Identitys",
-  description: "The governed identity record for the Shirabe actor, including DID, AT Protocol namespace, and Radicle identity mappings.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    didIdentifier: str(),
-    atProtocolNamespace: str(),
-    radicleIdentity: str(),
-    registeredAt: ts(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkSessionSources = defineLink({
-  apiName: "sessionSources",
+export const linkSessionConductsResearch = defineLink({
+  apiName: "sessionConductsResearch",
   one: {
     object: objResearchSession,
     metadata: {
-      apiName: "sourceRecords",
-      displayName: "sourceRecords",
-      pluralDisplayName: "sourceRecords",
+      apiName: "retrievedSources",
+      displayName: "retrievedSources",
+      pluralDisplayName: "retrievedSources",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objRetrievedSource,
     metadata: {
-      apiName: "sessionRecord",
-      displayName: "sessionRecord",
-      pluralDisplayName: "sessionRecord",
+      apiName: "researchSession",
+      displayName: "researchSession",
+      pluralDisplayName: "researchSession",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSourceCitations = defineLink({
-  apiName: "sourceCitations",
+export const linkSourceYieldsCitation = defineLink({
+  apiName: "sourceYieldsCitation",
   one: {
     object: objRetrievedSource,
     metadata: {
@@ -270,8 +325,8 @@ export const linkSourceCitations = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSessionSynthesis = defineLink({
-  apiName: "sessionSynthesis",
+export const linkSessionProducesSynthesis = defineLink({
+  apiName: "sessionProducesSynthesis",
   one: {
     object: objResearchSession,
     metadata: {
@@ -284,23 +339,23 @@ export const linkSessionSynthesis = defineLink({
   toMany: {
     object: objSynthesisArtifact,
     metadata: {
-      apiName: "sessionRecord",
-      displayName: "sessionRecord",
-      pluralDisplayName: "sessionRecord",
+      apiName: "researchSession",
+      displayName: "researchSession",
+      pluralDisplayName: "researchSession",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSynthesisSocialPost = defineLink({
-  apiName: "synthesisSocialPost",
+export const linkSynthesisDrivesPostState = defineLink({
+  apiName: "synthesisDrivesPostState",
   one: {
     object: objSynthesisArtifact,
     metadata: {
-      apiName: "socialPostStates",
-      displayName: "socialPostStates",
-      pluralDisplayName: "socialPostStates",
+      apiName: "postStates",
+      displayName: "postStates",
+      pluralDisplayName: "postStates",
       visibility: "NORMAL",
     },
   },
@@ -316,40 +371,86 @@ export const linkSynthesisSocialPost = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkActorSessionOwnership = defineLink({
-  apiName: "actorSessionOwnership",
+export const linkActorOwnsSession = defineLink({
+  apiName: "actorOwnsSession",
   one: {
     object: objActorIdentity,
     metadata: {
-      apiName: "ownedSessions",
-      displayName: "ownedSessions",
-      pluralDisplayName: "ownedSessions",
+      apiName: "researchSessions",
+      displayName: "researchSessions",
+      pluralDisplayName: "researchSessions",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objResearchSession,
     metadata: {
-      apiName: "actorRecord",
-      displayName: "actorRecord",
-      pluralDisplayName: "actorRecord",
+      apiName: "actorIdentity",
+      displayName: "actorIdentity",
+      pluralDisplayName: "actorIdentity",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const actionInitiateResearchSession = defineCreateObjectAction({
-  objectType: objResearchSession,
-  apiName: "initiate-research-session",
-  displayName: "Initiate Research Session",
-  description: "Creates a new bounded research session from a natural-language query, setting initial state to initiated and recording the start timestamp.",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "actorShirabeResearchToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "actorShirabeResearchGovernedRecords",
+      displayName: "actorShirabeResearchGovernedRecords",
+      pluralDisplayName: "actorShirabeResearchGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objActorIdentity,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "actorShirabeResearchToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "actorShirabeResearchDomainItems",
+      displayName: "actorShirabeResearchDomainItems",
+      pluralDisplayName: "actorShirabeResearchDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objActorIdentity,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionRegisterActorIdentity = defineCreateObjectAction({
+  objectType: objActorIdentity,
+  apiName: "register-actor-identity",
+  displayName: "Register Actor Identity",
+  description: "Registers a new actor identity with DID, AT Protocol, and Radicle compatibility identifiers, setting the egress posture flag.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    queryText: reqStr(),
-    sessionState: reqStr(),
-    startedAt: reqTs(),
+    didValue: reqStr(),
+    atProtocolNamespace: reqStr(),
+    radicleIdentity: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -358,17 +459,17 @@ export const actionInitiateResearchSession = defineCreateObjectAction({
   },
 });
 
-export const actionRetrievePublicSource = defineCreateObjectAction({
-  objectType: objRetrievedSource,
-  apiName: "retrieve-public-source",
-  displayName: "Retrieve Public Source",
-  description: "Fetches a public-web source document, computes its content hash, and records retrieval metadata including relevance scoring.",
+export const actionInitiateResearchSession = defineCreateObjectAction({
+  objectType: objResearchSession,
+  apiName: "initiate-research-session",
+  displayName: "Initiate Research Session",
+  description: "Creates a new bounded research session with a natural-language question, setting the initial state and validation digest.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    sourceUrl: reqStr(),
-    retrievedAt: reqTs(),
-    contentHash: reqStr(),
+    questionText: reqStr(),
+    sessionState: reqStr(),
+    startedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -381,13 +482,13 @@ export const actionRecordCitation = defineCreateObjectAction({
   objectType: objCitationRecord,
   apiName: "record-citation",
   displayName: "Record Citation",
-  description: "Links a specific passage from a retrieved source to a citation record with positional anchor and confidence scoring.",
+  description: "Records a citation from a retrieved source, binding the cited text and page anchor to the source.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    citedPassage: reqStr(),
-    citationAnchor: reqStr(),
-    confidenceLevel: reqDbl(),
+    citationText: reqStr(),
+    pageAnchor: reqStr(),
+    recordedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -400,13 +501,13 @@ export const actionSynthesizeAnswer = defineCreateObjectAction({
   objectType: objSynthesisArtifact,
   apiName: "synthesize-answer",
   displayName: "Synthesize Answer",
-  description: "Generates a synthesized answer artifact from multiple citations and retrieved sources using the Murakumo inference engine.",
+  description: "Produces a synthesized answer from cited sources within a research session, applying Murakumo inference when permitted.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    synthesizedText: reqStr(),
-    citationCount: reqInt(),
-    inferenceModel: reqStr(),
+    answerText: reqStr(),
+    confidenceScore: reqDbl(),
+    synthesizedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -419,32 +520,13 @@ export const actionTransitionPostState = defineCreateObjectAction({
   objectType: objSocialPostState,
   apiName: "transition-post-state",
   displayName: "Transition Post State",
-  description: "Advances the social post state machine through its lifecycle phases from draft through review to publication or archival.",
+  description: "Advances the social post state machine from one state to another, recording the transition timestamp and content digest.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    postContent: reqStr(),
-    stateMachinePhase: reqStr(),
-    transitionCount: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRegisterActorIdentity = defineCreateObjectAction({
-  objectType: objActorIdentity,
-  apiName: "register-actor-identity",
-  displayName: "Register Actor Identity",
-  description: "Registers or updates the Shirabe actor identity record with DID, AT Protocol namespace, and Radicle identity mappings.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    didIdentifier: reqStr(),
-    atProtocolNamespace: reqStr(),
-    radicleIdentity: reqStr(),
+    currentState: reqStr(),
+    previousState: reqStr(),
+    transitionedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
