@@ -19,23 +19,24 @@ import type {
 
 export namespace ResearchSession {
   export type PropertyKeys =
-    | 'bounded'
+    | 'canonicalTargetId'
     | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'queryText'
+    | 'ontologyVerificationState'
+    | 'questionText'
+    | 'repositoryAnchorId'
     | 'sessionState'
-    | 'sourceCount'
     | 'startedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly actorRecord: $SingleLinkAccessor<ActorIdentity>;
-    readonly sourceRecords: RetrievedSource.ObjectSet;
+    readonly actorIdentity: $SingleLinkAccessor<ActorIdentity>;
+    readonly retrievedSources: RetrievedSource.ObjectSet;
     readonly synthesisArtifacts: SynthesisArtifact.ObjectSet;
   }
 
@@ -43,9 +44,9 @@ export namespace ResearchSession {
     /**
      *   property status: active
      *
-     *   display name: 'Bounded'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly bounded: $PropType['boolean'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -85,21 +86,27 @@ export namespace ResearchSession {
     /**
      *   property status: active
      *
-     *   display name: 'QueryText'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly queryText: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'QuestionText'
+     */
+    readonly questionText: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'SessionState'
      */
     readonly sessionState: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'SourceCount'
-     */
-    readonly sourceCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -148,7 +155,7 @@ export interface ResearchSession extends $ObjectTypeDefinition {
     strictProps: ResearchSession.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ResearchSession';
-    description: 'A bounded, read-only research session initiated by a natural-language query and tracked through the Murakumo inference pipeline.';
+    description: 'A bounded, read-only public-web research session initiated by the actor to answer a natural-language question.';
     displayName: 'Research Session';
     icon: {
       type: 'blueprint';
@@ -157,14 +164,14 @@ export interface ResearchSession extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      actorRecord: $ObjectMetadata.Link<ActorIdentity, false>;
-      sourceRecords: $ObjectMetadata.Link<RetrievedSource, true>;
+      actorIdentity: $ObjectMetadata.Link<ActorIdentity, false>;
+      retrievedSources: $ObjectMetadata.Link<RetrievedSource, true>;
       synthesisArtifacts: $ObjectMetadata.Link<SynthesisArtifact, true>;
     };
     pluralDisplayName: '';
@@ -174,9 +181,9 @@ export interface ResearchSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Bounded'
+       *   display name: 'CanonicalTargetId'
        */
-      bounded: $PropertyDef<'boolean', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,21 +223,27 @@ export interface ResearchSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'QueryText'
+       *   display name: 'OntologyVerificationState'
        */
-      queryText: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'QuestionText'
+       */
+      questionText: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'SessionState'
        */
       sessionState: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'SourceCount'
-       */
-      sourceCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

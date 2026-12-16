@@ -17,14 +17,20 @@ export namespace registerActorIdentity {
       nullable: false;
       type: 'string';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    didIdentifier: {
-      displayName: 'DidIdentifier';
+    didValue: {
+      displayName: 'DidValue';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -53,11 +59,11 @@ export namespace registerActorIdentity {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
     radicleIdentity: {
       displayName: 'RadicleIdentity';
@@ -65,11 +71,17 @@ export namespace registerActorIdentity {
       nullable: false;
       type: 'string';
     };
-    registeredAt: {
-      displayName: 'RegisteredAt';
+    registrationTimestamp: {
+      displayName: 'RegistrationTimestamp';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,14 +98,16 @@ export namespace registerActorIdentity {
   };
 
   /**
-   * Registers or updates the Shirabe actor identity record with DID, AT Protocol namespace, and Radicle identity mappings.
+   * Registers a new actor identity with DID, AT Protocol, and Radicle compatibility identifiers, setting the egress posture flag.
    */
   export interface Params {
     readonly atProtocolNamespace: ActionParam.PrimitiveType<'string'>;
 
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly didIdentifier: ActionParam.PrimitiveType<'string'>;
+    readonly didValue: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -103,11 +117,13 @@ export namespace registerActorIdentity {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly radicleIdentity: ActionParam.PrimitiveType<'string'>;
 
-    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly registrationTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace registerActorIdentity {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers or updates the Shirabe actor identity record with DID, AT Protocol namespace, and Radicle identity mappings.
+     * Registers a new actor identity with DID, AT Protocol, and Radicle compatibility identifiers, setting the egress posture flag.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerActorIdentity.Params,
@@ -132,29 +148,31 @@ export namespace registerActorIdentity {
 }
 
 /**
- * Registers or updates the Shirabe actor identity record with DID, AT Protocol namespace, and Radicle identity mappings.
+ * Registers a new actor identity with DID, AT Protocol, and Radicle compatibility identifiers, setting the egress posture flag.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} atProtocolNamespace
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} didIdentifier
+ * @param {ActionParam.PrimitiveType<"string">} didValue
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} radicleIdentity
- * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [registrationTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerActorIdentity extends ActionDefinition<registerActorIdentity.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerActorIdentity';
-    description: 'Registers or updates the Shirabe actor identity record with DID, AT Protocol namespace, and Radicle identity mappings.';
+    description: 'Registers a new actor identity with DID, AT Protocol, and Radicle compatibility identifiers, setting the egress posture flag.';
     displayName: 'Register Actor Identity';
     modifiedEntities: {
       ActorIdentity: {

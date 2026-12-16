@@ -17,16 +17,18 @@ import type {
 
 export namespace SocialPostState {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'currentState'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isPublished'
-    | 'lastTransitionAt'
-    | 'postContent'
-    | 'stateMachinePhase'
-    | 'transitionCount'
+    | 'ontologyVerificationState'
+    | 'postContentDigest'
+    | 'previousState'
+    | 'repositoryAnchorId'
+    | 'transitionedAt'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -38,9 +40,21 @@ export namespace SocialPostState {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CurrentState'
+     */
+    readonly currentState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,33 +82,33 @@ export namespace SocialPostState {
     /**
      *   property status: active
      *
-     *   display name: 'IsPublished'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isPublished: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastTransitionAt'
+     *   display name: 'PostContentDigest'
      */
-    readonly lastTransitionAt: $PropType['timestamp'] | undefined;
+    readonly postContentDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PostContent'
+     *   display name: 'PreviousState'
      */
-    readonly postContent: $PropType['string'] | undefined;
+    readonly previousState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StateMachinePhase'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly stateMachinePhase: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TransitionCount'
+     *   display name: 'TransitionedAt'
      */
-    readonly transitionCount: $PropType['integer'] | undefined;
+    readonly transitionedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface SocialPostState extends $ObjectTypeDefinition {
     strictProps: SocialPostState.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SocialPostState';
-    description: 'State machine tracking the lifecycle of a social post derived from a research session, including draft, review, and publication phases.';
+    description: 'State machine record for a social post derived from a synthesis artifact, tracking lifecycle transitions.';
     displayName: 'Social Post State';
     icon: {
       type: 'blueprint';
@@ -146,10 +160,10 @@ export interface SocialPostState extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       synthesisArtifact: $ObjectMetadata.Link<SynthesisArtifact, false>;
@@ -161,9 +175,21 @@ export interface SocialPostState extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CurrentState'
+       */
+      currentState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,33 +217,33 @@ export interface SocialPostState extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPublished'
+       *   display name: 'OntologyVerificationState'
        */
-      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastTransitionAt'
+       *   display name: 'PostContentDigest'
        */
-      lastTransitionAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      postContentDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PostContent'
+       *   display name: 'PreviousState'
        */
-      postContent: $PropertyDef<'string', 'nullable', 'single'>;
+      previousState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StateMachinePhase'
+       *   display name: 'RepositoryAnchorId'
        */
-      stateMachinePhase: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TransitionCount'
+       *   display name: 'TransitionedAt'
        */
-      transitionCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      transitionedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

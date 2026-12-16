@@ -18,31 +18,45 @@ import type {
 
 export namespace SynthesisArtifact {
   export type PropertyKeys =
-    | 'citationCount'
+    | 'answerText'
+    | 'canonicalTargetId'
+    | 'confidenceScore'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'generatedAt'
     | 'governanceStatus'
-    | 'inferenceModel'
-    | 'isFinal'
-    | 'synthesizedText'
+    | 'murakumoInferenceApplied'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'synthesizedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly sessionRecord: $SingleLinkAccessor<ResearchSession>;
-    readonly socialPostStates: SocialPostState.ObjectSet;
+    readonly postStates: SocialPostState.ObjectSet;
+    readonly researchSession: $SingleLinkAccessor<ResearchSession>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CitationCount'
+     *   display name: 'AnswerText'
      */
-    readonly citationCount: $PropType['integer'] | undefined;
+    readonly answerText: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConfidenceScore'
+     */
+    readonly confidenceScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -70,33 +84,33 @@ export namespace SynthesisArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'GeneratedAt'
-     */
-    readonly generatedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'InferenceModel'
+     *   display name: 'MurakumoInferenceApplied'
      */
-    readonly inferenceModel: $PropType['string'] | undefined;
+    readonly murakumoInferenceApplied: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsFinal'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isFinal: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SynthesizedText'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly synthesizedText: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SynthesizedAt'
+     */
+    readonly synthesizedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +153,7 @@ export interface SynthesisArtifact extends $ObjectTypeDefinition {
     strictProps: SynthesisArtifact.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SynthesisArtifact';
-    description: 'The synthesized answer or report produced by the Murakumo inference engine from multiple retrieved sources and their citations.';
+    description: 'The synthesized answer produced by the actor from cited sources within a research session.';
     displayName: 'Synthesis Artifact';
     icon: {
       type: 'blueprint';
@@ -148,14 +162,14 @@ export interface SynthesisArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sessionRecord: $ObjectMetadata.Link<ResearchSession, false>;
-      socialPostStates: $ObjectMetadata.Link<SocialPostState, true>;
+      postStates: $ObjectMetadata.Link<SocialPostState, true>;
+      researchSession: $ObjectMetadata.Link<ResearchSession, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,9 +178,21 @@ export interface SynthesisArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CitationCount'
+       *   display name: 'AnswerText'
        */
-      citationCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      answerText: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConfidenceScore'
+       */
+      confidenceScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,33 +220,33 @@ export interface SynthesisArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GeneratedAt'
-       */
-      generatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'InferenceModel'
+       *   display name: 'MurakumoInferenceApplied'
        */
-      inferenceModel: $PropertyDef<'string', 'nullable', 'single'>;
+      murakumoInferenceApplied: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsFinal'
+       *   display name: 'OntologyVerificationState'
        */
-      isFinal: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SynthesizedText'
+       *   display name: 'RepositoryAnchorId'
        */
-      synthesizedText: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SynthesizedAt'
+       */
+      synthesizedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

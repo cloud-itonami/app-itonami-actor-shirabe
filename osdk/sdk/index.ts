@@ -2,7 +2,6 @@ export {
   initiateResearchSession,
   recordCitation,
   registerActorIdentity,
-  retrievePublicSource,
   synthesizeAnswer,
   transitionPostState,
 } from './ontology/actions.js';
@@ -14,6 +13,8 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   ActorIdentity,
   CitationRecord,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   ResearchSession,
   RetrievedSource,
   SocialPostState,

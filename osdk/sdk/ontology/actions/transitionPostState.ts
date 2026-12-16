@@ -11,11 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace transitionPostState {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    currentState: {
+      displayName: 'CurrentState';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -41,35 +53,35 @@ export namespace transitionPostState {
       nullable: false;
       type: 'string';
     };
-    isPublished: {
-      displayName: 'IsPublished';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    lastTransitionAt: {
-      displayName: 'LastTransitionAt';
+    postContentDigest: {
+      displayName: 'PostContentDigest';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    previousState: {
+      displayName: 'PreviousState';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    transitionedAt: {
+      displayName: 'TransitionedAt';
+      multiplicity: false;
+      nullable: false;
       type: 'timestamp';
-    };
-    postContent: {
-      displayName: 'PostContent';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    stateMachinePhase: {
-      displayName: 'StateMachinePhase';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    transitionCount: {
-      displayName: 'TransitionCount';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,10 +98,14 @@ export namespace transitionPostState {
   };
 
   /**
-   * Advances the social post state machine through its lifecycle phases from draft through review to publication or archival.
+   * Advances the social post state machine from one state to another, recording the transition timestamp and content digest.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly currentState: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -99,15 +115,15 @@ export namespace transitionPostState {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPublished?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly lastTransitionAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly postContentDigest?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly postContent: ActionParam.PrimitiveType<'string'>;
+    readonly previousState: ActionParam.PrimitiveType<'string'>;
 
-    readonly stateMachinePhase: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly transitionCount: ActionParam.PrimitiveType<'integer'>;
+    readonly transitionedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace transitionPostState {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Advances the social post state machine through its lifecycle phases from draft through review to publication or archival.
+     * Advances the social post state machine from one state to another, recording the transition timestamp and content digest.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: transitionPostState.Params,
@@ -132,29 +148,31 @@ export namespace transitionPostState {
 }
 
 /**
- * Advances the social post state machine through its lifecycle phases from draft through review to publication or archival.
+ * Advances the social post state machine from one state to another, recording the transition timestamp and content digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} currentState
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isPublished]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastTransitionAt]
- * @param {ActionParam.PrimitiveType<"string">} postContent
- * @param {ActionParam.PrimitiveType<"string">} stateMachinePhase
- * @param {ActionParam.PrimitiveType<"integer">} transitionCount
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [postContentDigest]
+ * @param {ActionParam.PrimitiveType<"string">} previousState
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} transitionedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface transitionPostState extends ActionDefinition<transitionPostState.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'transitionPostState';
-    description: 'Advances the social post state machine through its lifecycle phases from draft through review to publication or archival.';
+    description: 'Advances the social post state machine from one state to another, recording the transition timestamp and content digest.';
     displayName: 'Transition Post State';
     modifiedEntities: {
       SocialPostState: {
